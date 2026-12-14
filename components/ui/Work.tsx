@@ -10,6 +10,7 @@ import { ARCHIVE, FEATURED, findProject, LINKS } from "@/lib/content";
 import WorkParticles from "@/components/experience/scenes/WorkParticles";
 
 import ArchDiagram from "@/components/ui/ArchDiagram";
+import { MetricRow, playCounters } from "@/components/fx/Counter";
 
 /* ------------------------------ section ------------------------------ */
 
@@ -19,11 +20,15 @@ export default function Work() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const project = openId ? findProject(openId) : null;
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!project) return;
     lockPageScroll(true);
-    const t = window.setTimeout(() => closeRef.current?.focus(), 0);
+    const t = window.setTimeout(() => {
+      closeRef.current?.focus();
+      if (dialogRef.current) playCounters(dialogRef.current);
+    }, 0);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenId(null);
     };
@@ -42,6 +47,8 @@ export default function Work() {
 
     const infos = Array.from(wrap.querySelectorAll<HTMLElement>(".work-info"));
     const mocks = Array.from(wrap.querySelectorAll<HTMLElement>(".work-mock"));
+    const fills = Array.from(wrap.querySelectorAll<HTMLElement>(".work-fill"));
+    const active = new Array<boolean>(FEATURED.length).fill(false);
     const count = FEATURED.length;
     const last = count - 1;
 
@@ -68,6 +75,21 @@ export default function Work() {
           slide = (1 - r) * 110;
         }
         info.style.opacity = String(o);
+
+        // outlined title "inks in" as the panel settles (masked reveal)
+        const fill = fills[i];
+        if (fill) {
+          const f = x >= 0 ? (i === last ? 1 : 1 - smoothstep(0.05, 0.45, x)) : smoothstep(-0.45, 0, x);
+          fill.style.clipPath = `inset(0 ${((1 - f) * 100).toFixed(2)}% 0 0)`;
+        }
+
+        // metrics roll up each time a project becomes the current one
+        if (o > 0.6 && !active[i]) {
+          active[i] = true;
+          playCounters(info);
+        } else if (o < 0.05 && active[i]) {
+          active[i] = false;
+        }
 
         mock.style.opacity = String(o);
         mock.style.transform = `translateX(${slide}px)`;
@@ -109,7 +131,7 @@ export default function Work() {
   return (
     <section ref={section} id="work" className="relative">
       <header className="px-6 pb-10 pt-32 md:px-16">
-        <p className="font-tech text-[11px] tracking-[0.35em] text-dim">02 — SELECTED WORK</p>
+        <p className="font-tech text-[11px] tracking-[0.35em] text-dim">01 — SELECTED WORK</p>
         <div className="mt-6 flex items-end justify-between gap-6">
           <h2 className="text-outline font-display text-[clamp(3rem,10vw,8rem)] font-black leading-none">
             THE WORK
@@ -132,21 +154,28 @@ export default function Work() {
           return (
             <div
               key={p.id}
-              className="work-panel sticky top-0 flex h-screen items-center overflow-hidden px-6 md:px-16"
+              className="work-panel sticky top-0 flex h-screen items-start overflow-hidden px-6 pt-[30vh] md:items-center md:px-16 md:pt-0"
             >
               <div className="relative z-10 grid w-full items-center gap-6 sm:gap-8 md:grid-cols-2 md:gap-10">
-                <div className="work-info pointer-events-none will-change-[opacity]">
+                <div className="work-info pointer-events-none min-w-0 will-change-[opacity]">
                   <p className="font-tech text-xs tracking-[0.3em]" style={{ color: "#9a9da6" }}>
                     PROJECT {p.index} / {String(FEATURED.length).padStart(2, "0")}
                   </p>
-                  <h3 className="text-outline mt-2 font-display text-[clamp(2.4rem,9vw,6rem)] font-black leading-none md:mt-3">
-                    {p.name}
+                  <h3 className="relative mt-2 font-display text-[clamp(2.1rem,8.5vw,6rem)] font-black leading-none md:mt-3 md:text-[clamp(2.4rem,5vw,5.5rem)]">
+                    <span className="text-outline">{p.name}</span>
+                    <span
+                      aria-hidden
+                      className="work-fill absolute inset-0 text-ink/90"
+                      style={{ clipPath: "inset(0 100% 0 0)" }}
+                    >
+                      {p.name}
+                    </span>
                   </h3>
                   <p className="mt-3 max-w-sm text-sm text-dim">{p.tag}</p>
                   <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 font-tech text-[10px] tracking-[0.2em] text-dim md:mt-6">
                     <span>{p.role}</span>
                     <span>{p.status}</span>
-                    <span className="flex gap-2">
+                    <span className="flex flex-wrap gap-2">
                       {p.stack.slice(0, 4).map((s) => (
                         <span key={s} className="rounded border border-white/15 px-2 py-0.5">
                           {s}
@@ -159,10 +188,13 @@ export default function Work() {
                       )}
                     </span>
                   </div>
+                  {p.metrics && (
+                    <MetricRow metrics={p.metrics} className="mt-5 md:mt-7" />
+                  )}
                   <button
                     type="button"
                     onClick={() => setOpenId(p.id)}
-                    className="group pointer-events-auto mt-5 inline-flex items-center gap-2 font-tech text-[11px] tracking-[0.3em] text-ink/80 transition-colors hover:text-accent md:mt-7"
+                    className="group pointer-events-auto mt-1 -mb-3.5 inline-flex items-center gap-2 py-3.5 font-tech text-[11px] tracking-[0.3em] text-ink/80 transition-colors hover:text-accent md:mt-4"
                   >
                     VIEW CASE STUDY
                     <span aria-hidden className="text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
@@ -172,7 +204,7 @@ export default function Work() {
                   type="button"
                   onClick={() => setOpenId(p.id)}
                   aria-label={`Open ${p.name} case study`}
-                  className="work-mock group block w-full cursor-pointer will-change-[transform,opacity] [perspective:900px]"
+                  className="work-mock group block w-full min-w-0 cursor-pointer will-change-[transform,opacity] [perspective:900px] max-md:[@media(max-height:740px)]:hidden"
                 >
                   <div className="origin-center transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.02]">
                     <ArchDiagram id={p.id} />
@@ -188,7 +220,7 @@ export default function Work() {
       <div className="relative z-10 border-y border-white/8 bg-bg/70 px-6 py-24 backdrop-blur-sm md:px-16">
         <div className="mx-auto max-w-6xl">
           <p className="font-tech text-[11px] tracking-[0.35em] text-dim">
-            02A — ARCHIVE
+            01A — ARCHIVE
           </p>
           <div className="mt-4 flex items-end justify-between gap-6">
             <h2 className="font-display text-4xl font-expanded leading-none md:text-6xl">
@@ -220,7 +252,7 @@ export default function Work() {
                 </div>
                 <h3 className="mt-6 font-display text-xl font-expanded">{p.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-dim">{p.tag}</p>
-                <p className="mt-4 font-tech text-[9px] tracking-[0.25em] text-dim/90">
+                <p className="mt-4 font-tech text-[10px] tracking-[0.25em] text-dim">
                   {p.type}
                 </p>
               </button>
@@ -248,7 +280,10 @@ export default function Work() {
             onClick={() => setOpenId(null)}
             className="absolute inset-0 cursor-default bg-black/80 backdrop-blur-sm"
           />
-          <div className="relative max-h-full w-full max-w-xl overflow-y-auto rounded-2xl border border-white/12 bg-panel p-6 shadow-2xl md:p-9">
+          <div
+            ref={dialogRef}
+            className="relative max-h-full w-full max-w-xl overflow-y-auto rounded-2xl border border-white/12 bg-panel p-6 shadow-2xl md:p-9"
+          >
             <button
               ref={closeRef}
               type="button"
@@ -273,6 +308,13 @@ export default function Work() {
               <span className="text-dim/80">{project.status}</span>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-dim">{project.desc}</p>
+
+            {project.metrics && (
+              <MetricRow
+                metrics={project.metrics}
+                className="mt-6 rounded-xl border border-white/10 bg-black/30 px-5 py-4"
+              />
+            )}
 
             {project.highlights.length > 0 && (
               <ul className="mt-5 space-y-2.5 border-t border-white/10 pt-5">

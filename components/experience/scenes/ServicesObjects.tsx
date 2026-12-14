@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { RoundedBox, PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
 import { S, POINTER, isMobile } from "@/lib/state";
-import { segment } from "@/lib/utils";
+import { slot } from "@/lib/utils";
 import StudioEnv from "../StudioEnv";
 
 /* ------------------------------------------------------------------ */
@@ -27,11 +27,8 @@ function FadeSlot({
   useFrame((state) => {
     const g = group.current;
     if (!g) return;
-    const { idx, frac } = segment(S.services.p, total);
-
-    let s = 0;
-    if (order === idx) s = 1 - frac;
-    else if (order === idx + 1) s = frac;
+    // same sequential schedule as the DOM text blocks
+    const { v: s, dir } = slot(S.services.p, total, order);
 
     if (s <= 0.001) {
       g.visible = false;
@@ -40,7 +37,7 @@ function FadeSlot({
     g.visible = true;
 
     const e = s * s * (3 - 2 * s);
-    const outDir = order === idx ? 1 : -1;
+    const outDir = dir;
     g.scale.setScalar(0.001 + e * 0.999);
     g.rotation.y = (1 - e) * Math.PI * 0.75 * outDir + state.clock.elapsedTime * 0.12;
     g.position.y = (1 - e) * -0.7;
@@ -286,6 +283,27 @@ function CameraRig() {
   return null;
 }
 
+/**
+ * Keeps the objects out of the copy: right half on landscape screens,
+ * upper half (smaller) on portrait screens where the text sits below.
+ */
+function Stage({ children }: { children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    const g = ref.current;
+    if (!g) return;
+    const aspect = state.size.width / Math.max(1, state.size.height);
+    if (aspect >= 1.1) {
+      g.position.set(Math.min(2.7, 1.5 * aspect), -0.1, 0);
+      g.scale.setScalar(0.85);
+    } else {
+      g.position.set(0, 1.25, 0);
+      g.scale.setScalar(Math.max(0.55, Math.min(0.85, aspect * 1.2)));
+    }
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
 export default function ServicesScene() {
   return (
     <>
@@ -293,18 +311,20 @@ export default function ServicesScene() {
       <PerspectiveCamera makeDefault fov={45} position={[0, 0, 7]} near={0.1} far={60} />
       <StudioEnv />
       <CameraRig />
-      <FadeSlot order={0} total={4}>
-        <DeviceObject />
-      </FadeSlot>
-      <FadeSlot order={1} total={4}>
-        <NetworkObject />
-      </FadeSlot>
-      <FadeSlot order={2} total={4}>
-        <GlobeObject />
-      </FadeSlot>
-      <FadeSlot order={3} total={4}>
-        <AssetObject />
-      </FadeSlot>
+      <Stage>
+        <FadeSlot order={0} total={4}>
+          <DeviceObject />
+        </FadeSlot>
+        <FadeSlot order={1} total={4}>
+          <NetworkObject />
+        </FadeSlot>
+        <FadeSlot order={2} total={4}>
+          <GlobeObject />
+        </FadeSlot>
+        <FadeSlot order={3} total={4}>
+          <AssetObject />
+        </FadeSlot>
+      </Stage>
     </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "@react-three/drei";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { S, prefersReducedMotion } from "@/lib/state";
@@ -92,6 +92,35 @@ function MachineSection() {
   );
 }
 
+/** Not everyone has a mail client wired to mailto: — offer a copy too. */
+function CopyEmail() {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 2200);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(LINKS.email);
+          setCopied(true);
+        } catch {
+          window.location.href = `mailto:${LINKS.email}`;
+        }
+      }}
+      className="group inline-flex items-center gap-2 py-3 font-tech text-[11px] tracking-[0.2em] text-dim transition-colors hover:text-ink"
+    >
+      <span className="text-ink/80 normal-case tracking-[0.08em] group-hover:text-ink">{LINKS.email}</span>
+      <span aria-live="polite" className={copied ? "text-accent" : ""}>
+        {copied ? "COPIED ✓" : "COPY"}
+      </span>
+    </button>
+  );
+}
+
 function CTA() {
   const ref = useRef<HTMLElement>(null);
 
@@ -117,7 +146,7 @@ function CTA() {
   }, []);
 
   return (
-    <section ref={ref} className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-32 text-center">
+    <section ref={ref} id="contact" className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-32 text-center">
       <p className="mb-8 font-tech text-[11px] tracking-[0.35em] text-dim">
         [ READY WHEN YOU ARE ]
       </p>
@@ -133,6 +162,17 @@ function CTA() {
       >
         START A PROJECT →
       </MagneticButton>
+      <div className="mt-8 flex flex-col items-center gap-2">
+        <CopyEmail />
+        <div className="flex gap-6 font-tech text-[11px] tracking-[0.2em] text-dim">
+          <a href={LINKS.github} target="_blank" rel="noreferrer" className="py-2 transition-colors hover:text-accent">
+            GITHUB ↗
+          </a>
+          <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="py-2 transition-colors hover:text-accent">
+            LINKEDIN ↗
+          </a>
+        </div>
+      </div>
     </section>
   );
 }
@@ -157,6 +197,14 @@ function Footer() {
             className="text-ink/80 transition-colors hover:text-accent"
           >
             LINKEDIN ↗
+          </a>
+          <a
+            href={LINKS.github}
+            target="_blank"
+            rel="noreferrer"
+            className="text-ink/80 transition-colors hover:text-accent"
+          >
+            GITHUB ↗
           </a>
           <a
             href={LINKS.website}

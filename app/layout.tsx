@@ -16,10 +16,28 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
+const TITLE = "Andi Muchlas — Full-Stack & Spatial Systems Engineer";
+const DESCRIPTION =
+  "Andi Muchlas is a Full-Stack & Spatial Systems Engineer building location-based web and mobile applications, high-throughput APIs, and distributed geospatial systems.";
+
 export const metadata: Metadata = {
-  title: "Andi Muchlas — Full-Stack & Spatial Systems Engineer",
-  description:
-    "Andi Muchlas is a Full-Stack & Spatial Systems Engineer building location-based web and mobile applications, high-throughput APIs, and distributed geospatial systems.",
+  metadataBase: new URL("https://landing-page-porfolio-one.vercel.app"),
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "profile",
+    url: "/",
+    siteName: "Andi Muchlas",
+    title: TITLE,
+    description: DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
   icons: {
     icon: [
       { url: "/assets/image/Logo.png" },

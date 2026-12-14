@@ -27,6 +27,24 @@ export function segment(p: number, count: number) {
 }
 
 /**
+ * Sequential slot visibility: progress `p` is split into `count` equal
+ * windows. Slot `i` wipes in at the start of its window, holds, then wipes
+ * out at the end — the next slot only starts once the previous one is gone,
+ * so two slots are never visible at the same time.
+ *
+ * Returns `v` (0..1 visibility) and `dir` (-1 entering, 1 leaving).
+ */
+export function slot(p: number, count: number, i: number, edge = 0.12) {
+  const w = Math.min(clamp01(p) * count, count - 1e-6);
+  const cur = Math.floor(w);
+  if (i !== cur) return { v: 0, dir: i < cur ? 1 : -1 };
+  const local = w - cur;
+  const enter = i === 0 ? 1 : smoothstep(0, edge, local);
+  const leave = i === count - 1 ? 1 : 1 - smoothstep(1 - edge, 1, local);
+  return { v: Math.min(enter, leave), dir: local < 0.5 ? -1 : 1 };
+}
+
+/**
  * Continuous progress with plateaus: holds at each integer step for the
  * first half of every unit interval, transitions smoothly in the second.
  */

@@ -2,16 +2,44 @@
 
 import { useEffect, useState } from "react";
 import { lockPageScroll, scrollTo } from "@/components/SmoothScroll";
+import { LINKS as SOCIAL } from "@/lib/content";
 
+// `n` mirrors the section labels on the page
 const LINKS = [
-  { label: "WORK", href: "#work" },
-  { label: "EXPERTISE", href: "#services" },
-  { label: "EXPERIENCE", href: "#experience" },
-  { label: "WORLDS", href: "#game" },
+  { n: "01", label: "WORK", href: "#work" },
+  { n: "02", label: "EXPERTISE", href: "#services" },
+  { n: "03", label: "EXPERIENCE", href: "#experience" },
+  { n: "05", label: "WORLDS", href: "#game" },
 ];
+
+/** Which nav target owns the middle of the viewport right now. */
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const ids = ["hero", "work", "services", "experience", "toolbox", "game", "machine"];
+    const els = ids
+      .map((id) => document.getElementById(id))
+      .filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          // toolbox belongs to the experience chapter in the nav
+          const id = e.target.id === "toolbox" ? "experience" : e.target.id;
+          setActive(`#${id}`);
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return active;
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const active = useActiveSection();
 
   const go = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
@@ -37,6 +65,12 @@ export default function Navbar() {
 
   return (
     <>
+      {/* progressive blur behind the bar — content scrolling under it fades
+          out instead of colliding with the logo and links */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 h-28 bg-gradient-to-b from-bg/85 via-bg/40 to-transparent backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_45%,transparent)]"
+      />
       <header className="fixed inset-x-0 top-0 z-50 mix-blend-difference">
         <nav className="flex items-center justify-between px-6 py-5 md:px-10">
           <a
@@ -52,18 +86,28 @@ export default function Navbar() {
           </a>
 
           <ul className="hidden items-center gap-8 md:flex">
-            {LINKS.map((l) => (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  onClick={(e) => go(e, l.href)}
-                  className="group relative font-tech text-[11px] tracking-[0.2em] text-white/70 transition-colors hover:text-white"
-                >
-                  {l.label}
-                  <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
-                </a>
-              </li>
-            ))}
+            {LINKS.map((l) => {
+              const on = active === l.href;
+              return (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    onClick={(e) => go(e, l.href)}
+                    aria-current={on ? "location" : undefined}
+                    className={`group relative py-2 font-tech text-[11px] tracking-[0.2em] transition-colors hover:text-white ${
+                      on ? "text-white" : "text-white/60"
+                    }`}
+                  >
+                    {l.label}
+                    <span
+                      className={`absolute bottom-0.5 left-0 h-px bg-white transition-all duration-300 group-hover:w-full ${
+                        on ? "w-full" : "w-0"
+                      }`}
+                    />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
 
           <button
@@ -92,6 +136,7 @@ export default function Navbar() {
       <div
         id="mobile-menu"
         aria-hidden={!open}
+        inert={!open}
         className={`fixed inset-0 z-40 flex flex-col justify-center bg-bg/95 px-8 backdrop-blur-md transition-opacity duration-300 md:hidden ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
@@ -114,7 +159,7 @@ export default function Navbar() {
                 className="group flex items-baseline gap-4 font-display font-expanded text-4xl text-ink transition-colors hover:text-accent"
               >
                 <span className="font-tech text-xs tracking-[0.3em] text-dim">
-                  0{i + 1}
+                  {l.n}
                 </span>
                 {l.label}
               </a>
@@ -127,12 +172,19 @@ export default function Navbar() {
           }`}
         >
           <a
-            href="#hero"
-            onClick={(e) => go(e, "#hero")}
-            className="rounded-full border border-accent px-6 py-2.5 font-tech text-[11px] tracking-[0.25em] text-accent"
+            href={`mailto:${SOCIAL.email}?subject=Project%20Inquiry`}
+            className="inline-block rounded-full border border-accent px-6 py-3 font-tech text-[11px] tracking-[0.25em] text-accent"
           >
             START A PROJECT →
           </a>
+          <div className="mt-8 flex gap-6 font-tech text-[11px] tracking-[0.2em] text-dim">
+            <a href={SOCIAL.github} target="_blank" rel="noreferrer" className="py-2 hover:text-ink">
+              GITHUB ↗
+            </a>
+            <a href={SOCIAL.linkedin} target="_blank" rel="noreferrer" className="py-2 hover:text-ink">
+              LINKEDIN ↗
+            </a>
+          </div>
         </div>
       </div>
     </>

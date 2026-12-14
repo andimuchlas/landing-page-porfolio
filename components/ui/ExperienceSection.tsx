@@ -10,7 +10,7 @@ export default function ExperienceSection() {
     >
       <div className="mx-auto max-w-6xl">
         <p className="font-tech text-[11px] tracking-[0.35em] text-dim">
-          04 — EXPERIENCE
+          03 — EXPERIENCE
         </p>
         <div className="mt-4 flex items-end justify-between gap-6">
           <h2 className="font-display font-expanded text-4xl leading-none md:text-6xl">
@@ -31,7 +31,7 @@ export default function ExperienceSection() {
                 <p className="font-tech text-[11px] tracking-[0.2em] text-accent">
                   {item.period}
                 </p>
-                <p className="mt-1 font-tech text-[9px] tracking-[0.25em] text-dim">
+                <p className="mt-1 font-tech text-[10px] tracking-[0.25em] text-dim">
                   {item.type}
                 </p>
               </div>

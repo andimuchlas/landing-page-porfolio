@@ -116,7 +116,7 @@ export default function Toolbox() {
       <div className="absolute inset-0 grid-lines opacity-60" aria-hidden />
 
       <div className="relative flex h-full max-h-[820px] w-full max-w-[1100px] flex-col items-center justify-center pb-28 pt-20">
-        <p className="mb-2 font-tech text-[11px] tracking-[0.35em] text-dim">04 — OUR TOOLBOX</p>
+        <p className="mb-2 font-tech text-[11px] tracking-[0.35em] text-dim">04 — TOOLBOX</p>
 
         <div
           ref={field}
@@ -207,7 +207,7 @@ export default function Toolbox() {
             href={c.href}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full border border-white/15 bg-black/60 px-3 py-1.5 font-tech text-[9px] tracking-[0.2em] text-dim backdrop-blur transition-colors duration-200 hover:border-accent hover:text-accent"
+            className="rounded-full border border-white/15 bg-black/60 px-3 py-1.5 font-tech text-[10px] tracking-[0.2em] text-dim backdrop-blur transition-colors duration-200 hover:border-accent hover:text-accent"
           >
             ✓ {c.name}
           </a>
@@ -216,7 +216,7 @@ export default function Toolbox() {
           href={LINKS.gcpProfile}
           target="_blank"
           rel="noreferrer"
-          className="font-tech text-[9px] tracking-[0.2em] text-dim/90 underline-offset-4 transition-colors hover:text-accent hover:underline"
+          className="font-tech text-[10px] tracking-[0.2em] text-dim underline-offset-4 transition-colors hover:text-accent hover:underline"
         >
           + MORE BADGES ↗
         </a>

@@ -6,12 +6,22 @@
 export const LINKS = {
   email: "andimuchlas156@gmail.com",
   linkedin: "https://www.linkedin.com/in/andimuchlas/",
+  github: "https://github.com/andimuchlas",
   website: "https://andi.is-a.dev",
   gcpProfile:
     "https://www.skills.google/public_profiles/104038eb-cdaa-4a54-8bf4-4d575ae2c783",
 };
 
 export type ProjectLink = { label: string; href: string };
+
+/** Hard numbers pulled from the highlights — rendered as animated counters. */
+export type Metric = {
+  value: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+};
 
 export type Project = {
   id: string;
@@ -25,6 +35,7 @@ export type Project = {
   type: string;
   stack: string[];
   highlights: string[];
+  metrics?: Metric[];
   link?: ProjectLink;
 };
 
@@ -80,6 +91,7 @@ export const FEATURED: Project[] = [
       "Delivered web and API modules including weather catalog, CSV data export, station pinpointing, email broadcasts, password reset, and PWA support.",
       "Refined mobile/desktop views, map tile caching, and API error handling across services.",
     ],
+    metrics: [{ value: 120, suffix: "HZ", label: "FLUTTER APP RENDERING" }],
     link: { label: "LIVE", href: "https://station.luwesinovasimandiri.com/" },
   },
   {
@@ -96,6 +108,7 @@ export const FEATURED: Project[] = [
       "GO",
       "TYPESCRIPT",
       "PYTHON (SCRAPY)",
+      "TYPESENSE",
       "OSRM",
       "UBER H3",
       "POSTGIS",
@@ -106,9 +119,15 @@ export const FEATURED: Project[] = [
     ],
     highlights: [
       "Decoupled into a TypeScript gateway (auth & aggregation) and a standalone Go core engine via gRPC to isolate heavy graph computations from business logic.",
-      "Scrapy ETL pipelines aggregating ~1.5M POIs and ~70K boundaries (Overture Maps, Overpass/OSM, BIG, Pertamina); fuzzy autocomplete with bounded PostGIS strategies (ST_Expand + GiST).",
+      "Slashed spatial search latency to <200ms (p95) with Typesense, falling back to PostGIS.",
+      "Scrapy ETL pipelines aggregating ~2.8M POIs and ~70K boundaries (Overture Maps, Overpass/OSM, BIG, Pertamina); fuzzy autocomplete with bounded PostGIS strategies (ST_Expand + GiST).",
       "Replaced slow polygon intersection with Uber H3 hexagonal indexing — O(1) cell lookup for instant driver-to-job proximity matching.",
       "OSRM configured with Multi-Level Dijkstra for dynamic toll-road weighting; reused Go JSON decoders and slice buffers via sync.Pool to minimize GC latency spikes.",
+    ],
+    metrics: [
+      { value: 2.8, decimals: 1, suffix: "M", label: "POIS INDEXED" },
+      { value: 70, suffix: "K", label: "BOUNDARIES" },
+      { value: 200, prefix: "<", suffix: "MS", label: "SEARCH LATENCY P95" },
     ],
     link: { label: "WEBSITE (OPS PRIVATE)", href: "https://www.rajaderek.com/" },
   },
@@ -190,6 +209,7 @@ export const FEATURED: Project[] = [
       "Automated two-way OTA channel synchronization (HotelMu) and booking timeout management via BullMQ queues.",
       "S3 Presigned URL workflows for direct media uploads, bypassing backend proxy bottlenecks.",
     ],
+    metrics: [{ value: 2, suffix: "-WAY", label: "OTA CALENDAR SYNC" }],
     link: { label: "LIVE", href: "https://casanelavilla.com/" },
   },
   {
@@ -207,6 +227,7 @@ export const FEATURED: Project[] = [
       "Fine-tuned a multilingual DistilBERT model across 5 orthogonal dimensions (task, sub-task, tool, difficulty, execution mode).",
       "State-machine fallbacks and weighted soft-scoring route routine tasks to cheap models while complex tasks reach frontier LLMs.",
     ],
+    metrics: [{ value: 5, label: "ROUTING DIMENSIONS" }],
   },
 ];
 
@@ -299,6 +320,10 @@ export const ARCHIVE: Project[] = [
     highlights: [
       "Integer-based stepwise fee calculations with 28/28 Vitest unit tests.",
       "Bot-filtered click tracking and 94%+ SEO audit score with JSON-LD.",
+    ],
+    metrics: [
+      { value: 28, suffix: "/28", label: "UNIT TESTS PASSING" },
+      { value: 94, suffix: "%+", label: "SEO AUDIT SCORE" },
     ],
     link: { label: "LIVE", href: "https://www.radarharga.shop" },
   },

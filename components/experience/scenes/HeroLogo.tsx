@@ -27,6 +27,10 @@ export default function HeroLogo() {
         const mesh = o as THREE.Mesh;
         mesh.material = (mesh.material as THREE.Material).clone();
         mesh.material.transparent = true;
+        // the studio env is dark — boost reflections so the logo reads on black
+        if ("envMapIntensity" in mesh.material) {
+          (mesh.material as THREE.MeshStandardMaterial).envMapIntensity = 2.4;
+        }
         mats.push(mesh.material);
       }
     });
@@ -76,6 +80,10 @@ export default function HeroLogo() {
   return (
     <>
       <StudioEnv />
+      {/* accent rim from behind + soft key from the front: silhouette pops */}
+      <pointLight position={[-2.6, 2.2, -2.4]} color="#ff4d00" intensity={7} decay={0} distance={12} />
+      <pointLight position={[2.8, -1.6, -2]} color="#ff7a3d" intensity={3} decay={0} distance={10} />
+      <pointLight position={[2.4, 1.6, 3.2]} color="#dfe6ff" intensity={1.1} decay={0} distance={12} />
       <PerspectiveCamera makeDefault fov={40} position={[0, 0, 7.6]} near={0.1} far={60} />
       <group ref={parallax} position={[0, 0.12, -0.5]}>
         <group ref={spinGroup}>
