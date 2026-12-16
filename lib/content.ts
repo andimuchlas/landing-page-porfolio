@@ -8,6 +8,8 @@ export const LINKS = {
   linkedin: "https://www.linkedin.com/in/andimuchlas/",
   github: "https://github.com/andimuchlas",
   website: "https://andi.is-a.dev",
+  cv: "https://andi.is-a.dev/cv",
+  whatsapp: "https://wa.me/6288215950438",
   gcpProfile:
     "https://www.skills.google/public_profiles/104038eb-cdaa-4a54-8bf4-4d575ae2c783",
 };

@@ -8,6 +8,7 @@ import { smoothstep, lerp } from "@/lib/utils";
 import { scrollTo } from "@/components/SmoothScroll";
 import { LINKS } from "@/lib/content";
 import MagneticButton from "@/components/fx/MagneticButton";
+import WhatsAppLink from "@/components/ui/WhatsAppLink";
 import MachineAssembly from "@/components/experience/scenes/MachineAssembly";
 
 function MachineSection() {
@@ -171,6 +172,10 @@ function CTA() {
           <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="py-2 transition-colors hover:text-accent">
             LINKEDIN ↗
           </a>
+          <a href={LINKS.cv} target="_blank" rel="noreferrer" className="py-2 transition-colors hover:text-accent">
+            CV ↗
+          </a>
+          <WhatsAppLink className="hover:text-accent" />
         </div>
       </div>
     </section>
@@ -213,6 +218,14 @@ function Footer() {
             className="text-ink/80 transition-colors hover:text-accent"
           >
             ANDI.IS-A.DEV ↗
+          </a>
+          <a
+            href={LINKS.cv}
+            target="_blank"
+            rel="noreferrer"
+            className="text-ink/80 transition-colors hover:text-accent"
+          >
+            CV ↗
           </a>
           <button
             type="button"

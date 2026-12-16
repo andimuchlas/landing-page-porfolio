@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { lockPageScroll, scrollTo } from "@/components/SmoothScroll";
 import { LINKS as SOCIAL } from "@/lib/content";
+import WhatsAppLink from "@/components/ui/WhatsAppLink";
 
 // `n` mirrors the section labels on the page
 const LINKS = [
@@ -108,6 +109,16 @@ export default function Navbar() {
                 </li>
               );
             })}
+            <li>
+              <a
+                href={SOCIAL.cv}
+                target="_blank"
+                rel="noreferrer"
+                className="py-2 font-tech text-[11px] tracking-[0.2em] text-white/60 transition-colors hover:text-white"
+              >
+                CV ↗
+              </a>
+            </li>
           </ul>
 
           <button
@@ -184,6 +195,10 @@ export default function Navbar() {
             <a href={SOCIAL.linkedin} target="_blank" rel="noreferrer" className="py-2 hover:text-ink">
               LINKEDIN ↗
             </a>
+            <a href={SOCIAL.cv} target="_blank" rel="noreferrer" className="py-2 hover:text-ink">
+              CV ↗
+            </a>
+            <WhatsAppLink className="hover:text-ink" />
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { View } from "@react-three/drei";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { S, onReady, prefersReducedMotion } from "@/lib/state";
 import { scrollTo } from "@/components/SmoothScroll";
+import { LINKS } from "@/lib/content";
 import MagneticButton from "@/components/fx/MagneticButton";
 import HeroLogo from "@/components/experience/scenes/HeroLogo";
 
@@ -139,7 +140,7 @@ export default function Hero() {
             </span>
           </h1>
           <p className="hero-fade mx-auto mt-10 max-w-md font-tech text-xs leading-relaxed text-dim">
-            SPATIAL SYSTEMS · WEB & MOBILE APPS · HIGH-THROUGHPUT BACKENDS
+            WEB & MOBILE APPS · MAP-BASED PLATFORMS · BACKENDS & APIS
           </p>
 
           <div className="hero-fade pointer-events-auto mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
@@ -164,6 +165,14 @@ export default function Hero() {
               >
                 ↓
               </span>
+            </a>
+            <a
+              href={LINKS.cv}
+              target="_blank"
+              rel="noreferrer"
+              className="-my-3 inline-flex items-center py-3 font-tech text-[11px] tracking-[0.25em] text-dim transition-colors hover:text-ink"
+            >
+              CV ↗
             </a>
           </div>
         </div>
