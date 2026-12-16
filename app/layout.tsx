@@ -21,7 +21,7 @@ const DESCRIPTION =
   "Andi Muchlas is a Full-Stack & Spatial Systems Engineer building location-based web and mobile applications, high-throughput APIs, and distributed geospatial systems.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://landing-page-porfolio-one.vercel.app"),
+  metadataBase: new URL("https://and-dev.pro"),
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/" },
