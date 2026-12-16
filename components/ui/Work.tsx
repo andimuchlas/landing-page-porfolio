@@ -6,7 +6,7 @@ import { ScrollTrigger } from "@/lib/gsap";
 import { S } from "@/lib/state";
 import { clamp01, smoothstep } from "@/lib/utils";
 import { lockPageScroll } from "@/components/SmoothScroll";
-import { ARCHIVE, FEATURED, findProject, LINKS } from "@/lib/content";
+import { ARCHIVE, FEATURED, findProject, LINKS, linkText } from "@/lib/content";
 import WorkParticles from "@/components/experience/scenes/WorkParticles";
 
 import ArchDiagram from "@/components/ui/ArchDiagram";
@@ -79,7 +79,7 @@ export default function Work() {
         // outlined title "inks in" as the panel settles (masked reveal)
         const fill = fills[i];
         if (fill) {
-          const f = x >= 0 ? (i === last ? 1 : 1 - smoothstep(0.05, 0.45, x)) : smoothstep(-0.45, 0, x);
+          const f = x >= 0 ? (i === last ? 1 : 1 - smoothstep(0.25, 0.65, x)) : smoothstep(-0.45, -0.05, x);
           fill.style.clipPath = `inset(0 ${((1 - f) * 100).toFixed(2)}% 0 0)`;
         }
 
@@ -174,7 +174,12 @@ export default function Work() {
                   <p className="mt-3 max-w-sm text-sm text-dim">{p.tag}</p>
                   <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 font-tech text-[10px] tracking-[0.2em] text-dim md:mt-6">
                     <span>{p.role}</span>
-                    <span>{p.status}</span>
+                    <span className="inline-flex items-center gap-2">
+                      {p.status === "PRODUCTION" && (
+                        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+                      )}
+                      {p.status}
+                    </span>
                     <span className="flex flex-wrap gap-2">
                       {p.stack.slice(0, 4).map((s) => (
                         <span key={s} className="rounded border border-white/15 px-2 py-0.5">
@@ -191,14 +196,27 @@ export default function Work() {
                   {p.metrics && (
                     <MetricRow metrics={p.metrics} className="mt-5 md:mt-7" />
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(p.id)}
-                    className="group pointer-events-auto mt-1 -mb-3.5 inline-flex items-center gap-2 py-3.5 font-tech text-[11px] tracking-[0.3em] text-ink/80 transition-colors hover:text-accent md:mt-4"
-                  >
-                    VIEW CASE STUDY
-                    <span aria-hidden className="text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
-                  </button>
+                  <div className="mt-1 -mb-3.5 flex flex-wrap items-center gap-x-8 md:mt-4">
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(p.id)}
+                      className="group pointer-events-auto inline-flex items-center gap-2 py-3.5 font-tech text-[11px] tracking-[0.3em] text-ink/80 transition-colors hover:text-accent"
+                    >
+                      VIEW CASE STUDY
+                      <span aria-hidden className="text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                    </button>
+                    {p.link && (
+                      <a
+                        href={p.link.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group pointer-events-auto inline-flex items-center gap-2 border-b border-accent/40 py-1 font-tech text-[11px] tracking-[0.2em] text-accent transition-colors hover:border-accent hover:text-ink"
+                      >
+                        {linkText(p.link)}
+                        <span aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -233,13 +251,17 @@ export default function Work() {
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ARCHIVE.map((p) => (
-              <button
+              <div
                 key={p.id}
-                type="button"
-                onClick={() => setOpenId(p.id)}
-                className="group rounded-xl border border-white/8 bg-panel/60 p-6 text-left backdrop-blur transition-colors duration-300 hover:border-accent/60"
+                className="group relative flex flex-col rounded-xl border border-white/8 bg-panel/60 p-6 text-left backdrop-blur transition-colors duration-300 hover:border-accent/60"
               >
-                <div className="flex items-start justify-between">
+                <button
+                  type="button"
+                  onClick={() => setOpenId(p.id)}
+                  aria-label={`Open ${p.name} case study`}
+                  className="absolute inset-0 rounded-xl"
+                />
+                <div className="pointer-events-none relative flex items-start justify-between">
                   <span className="text-outline font-display text-3xl font-black">
                     {p.index}
                   </span>
@@ -250,12 +272,24 @@ export default function Work() {
                     ↗
                   </span>
                 </div>
-                <h3 className="mt-6 font-display text-xl font-expanded">{p.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-dim">{p.tag}</p>
-                <p className="mt-4 font-tech text-[10px] tracking-[0.25em] text-dim">
-                  {p.type}
-                </p>
-              </button>
+                <h3 className="pointer-events-none relative mt-6 font-display text-xl font-expanded">{p.name}</h3>
+                <p className="pointer-events-none relative mt-2 text-sm leading-relaxed text-dim">{p.tag}</p>
+                <div className="relative mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
+                  <p className="pointer-events-none font-tech text-[10px] tracking-[0.25em] text-dim">
+                    {p.type}
+                  </p>
+                  {p.link && (
+                    <a
+                      href={p.link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="-my-2 py-2 font-tech text-[10px] tracking-[0.2em] text-accent transition-colors hover:text-ink"
+                    >
+                      {linkText(p.link)} ↗
+                    </a>
+                  )}
+                </div>
+              </div>
             ))}
           </div>
 

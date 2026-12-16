@@ -7,30 +7,37 @@ import { S } from "@/lib/state";
 import { slot, clamp01 } from "@/lib/utils";
 import ServicesScene from "@/components/experience/scenes/ServicesObjects";
 
+// order must match the FadeSlot order in ServicesObjects
 const SERVICES = [
   {
     n: "01",
     title: ["SPATIAL", "SYSTEMS"],
-    tags: ["GIS", "UBER H3", "OSRM", "POSTGIS"],
+    tags: ["POSTGIS", "UBER H3", "OSRM", "TYPESENSE"],
     desc: "Routing engines, geospatial ETL and hexagonal indexing — making the physical world computable.",
   },
   {
     n: "02",
-    title: ["HIGH-THROUGHPUT", "APIS"],
-    tags: ["GRPC", "BUN", "HONO", "REDIS"],
-    desc: "Low-latency gateways engineered for concurrent load.",
+    title: ["WEB & MOBILE", "PRODUCTS"],
+    tags: ["NEXT.JS", "FLUTTER", "LEAFLET", "PWA"],
+    desc: "Map-first web apps and smooth Flutter clients that field teams rely on every day.",
   },
   {
     n: "03",
-    title: ["DISTRIBUTED", "SYSTEMS"],
-    tags: ["NATS", "BULLMQ", "KUBERNETES", "DOCKER"],
-    desc: "Async pipelines and microservices that fail gracefully.",
+    title: ["HIGH-THROUGHPUT", "BACKENDS"],
+    tags: ["GO", "NESTJS", "BUN · HONO", "GRPC"],
+    desc: "Gateways and core services engineered for concurrent load and low latency.",
   },
   {
     n: "04",
-    title: ["INTELLIGENT", "ROUTING"],
-    tags: ["LLM", "PYTORCH", "DISTILBERT", "FASTAPI"],
-    desc: "Model orchestration that balances cost against latency.",
+    title: ["DISTRIBUTED", "SYSTEMS"],
+    tags: ["BULLMQ", "NATS", "WEBHOOKS", "KUBERNETES"],
+    desc: "Queues, workers and webhooks that keep systems in sync — and fail gracefully.",
+  },
+  {
+    n: "05",
+    title: ["AI & LLM", "SYSTEMS"],
+    tags: ["RAG · SSE", "DISTILBERT", "STT → TTS", "FASTAPI"],
+    desc: "Streaming RAG assistants, voice pipelines and model routing that balances cost against latency.",
   },
 ];
 
@@ -104,7 +111,7 @@ export default function Services() {
   }, []);
 
   return (
-    <section ref={section} id="services" className="relative h-[480vh]">
+    <section ref={section} id="services" className="relative h-[580vh]">
       <div className="sticky top-0 h-screen overflow-hidden">
         <View className="absolute inset-0">
           <ServicesScene />

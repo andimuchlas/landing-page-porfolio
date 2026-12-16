@@ -23,6 +23,15 @@ export type Metric = {
   label: string;
 };
 
+/** Short, scannable text for a link shown directly on a card. */
+export function linkText(link: ProjectLink) {
+  const host = new URL(link.href).hostname.replace(/^www\./, "");
+  if (host === "github.com") return "GITHUB";
+  if (host.endsWith("itch.io")) return "PLAY ON ITCH.IO";
+  if (host.includes("drive.google")) return "WATCH DEMO";
+  return host.toUpperCase();
+}
+
 export type Project = {
   id: string;
   index: string; // "01".."04" for featured, letters for archive
@@ -50,7 +59,7 @@ export const FEATURED: Project[] = [
     tag: "Map-based precision agriculture platform.",
     desc: "Plantation management platform spanning web (Next.js BFF), backend (NestJS/Fastify, PostGIS), and Android mobile (Flutter).",
     role: "FULL-STACK & MOBILE ENGINEER",
-    status: "PRIVATE / PRODUCTION",
+    status: "PRODUCTION",
     type: "SPATIAL PLATFORM",
     stack: [
       "NEXT.JS 16",
@@ -76,7 +85,7 @@ export const FEATURED: Project[] = [
     tag: "Weather station & flood early warning.",
     desc: "Weather station and early-warning monitoring platform for hydrological/weather stations, threshold alarms, and watershed mapping across web, backend, and mobile.",
     role: "FULL-STACK & MOBILE ENGINEER",
-    status: "PRIVATE / PRODUCTION",
+    status: "PRODUCTION",
     type: "WEATHER STATION / EWS",
     stack: [
       "NEXT.JS 16",
@@ -101,8 +110,8 @@ export const FEATURED: Project[] = [
     name: "RAJADEREK",
     tag: "Real-time spatial routing & logistics.",
     desc: "Real-time dispatching and routing platform managing on-demand vehicle towing operations — from spatial ingestion to dynamic routing at city scale.",
-    role: "LEAD BACKEND & SPATIAL ENGINEER",
-    status: "PRIVATE / PRODUCTION SYSTEM",
+    role: "FULL BACKEND & SPATIAL ENGINEER",
+    status: "PRODUCTION",
     type: "SPATIAL PLATFORM",
     stack: [
       "GO",
@@ -129,7 +138,7 @@ export const FEATURED: Project[] = [
       { value: 70, suffix: "K", label: "BOUNDARIES" },
       { value: 200, prefix: "<", suffix: "MS", label: "SEARCH LATENCY P95" },
     ],
-    link: { label: "WEBSITE (OPS PRIVATE)", href: "https://www.rajaderek.com/" },
+    link: { label: "WEBSITE", href: "https://rajaderek.com/" },
   },
   {
     id: "aiavatar",
@@ -157,6 +166,7 @@ export const FEATURED: Project[] = [
       "Avatar & Lip-Sync Animation: Integrated MetaPerson avatar and Oculus LipSync to translate generated audio into real-time facial and lip-sync animation.",
       "Real-Time Communication: Connected Unity to backend AI services through WebSocket-based real-time communication.",
     ],
+    link: { label: "GITHUB ↗", href: "https://github.com/andimuchlas/AI-Avatar-Unity" },
   },
   {
     id: "genset",
@@ -188,11 +198,11 @@ export const FEATURED: Project[] = [
     id: "casanela",
     index: "06",
     collection: "featured",
-    name: "CASANELA VILLA API",
-    tag: "High-throughput reservation engine.",
-    desc: "Fast booking engine with dynamic pricing calculations and real-time OTA calendar synchronization.",
+    name: "CASANELA VILLA",
+    tag: "Booking engine & channel-manager sync.",
+    desc: "Self-built villa booking engine with dynamic pricing, kept in two-way sync with a channel manager (HotelMu) over webhooks so availability and bookings stay consistent across OTAs.",
     role: "BACKEND ENGINEER",
-    status: "PRIVATE / PRODUCTION SYSTEM",
+    status: "PRODUCTION",
     type: "BOOKING ENGINE",
     stack: [
       "BUN",
@@ -206,10 +216,11 @@ export const FEATURED: Project[] = [
     ],
     highlights: [
       "Built on Bun + Hono.js for minimal routing overhead and high concurrent request capacity.",
-      "Automated two-way OTA channel synchronization (HotelMu) and booking timeout management via BullMQ queues.",
+      "Two-way channel-manager integration (HotelMu): receives booking and availability webhooks and sends updates back, alongside the self-built booking engine.",
+      "BullMQ queues for outbound sync jobs and automatic booking timeouts.",
       "S3 Presigned URL workflows for direct media uploads, bypassing backend proxy bottlenecks.",
     ],
-    metrics: [{ value: 2, suffix: "-WAY", label: "OTA CALENDAR SYNC" }],
+    metrics: [{ value: 2, suffix: "-WAY", label: "CHANNEL MANAGER WEBHOOKS" }],
     link: { label: "LIVE", href: "https://casanelavilla.com/" },
   },
   {

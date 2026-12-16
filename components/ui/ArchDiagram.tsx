@@ -16,6 +16,8 @@ type ArchEdge = {
   from: string;
   to: string;
   label?: string;
+  /** two-way link (e.g. webhooks both directions): dashed, pulses both ways */
+  bidir?: boolean;
 };
 
 type ArchSpec = {
@@ -107,18 +109,20 @@ const SPECS: Record<string, ArchSpec> = {
     ],
   },
   casanela: {
-    title: "CASANELA // RESERVATION ENGINE",
+    title: "CASANELA // BOOKING + CHANNEL SYNC",
     nodes: [
-      { id: "web", label: "BOOKING WEB", sub: "CASANELAVILLA", x: 16, y: 69 },
-      { id: "bun", label: "BUN + HONO", sub: "PRICING CORE", x: 174, y: 69, accent: true },
-      { id: "db", label: "POSTGRES", sub: "DRIZZLE ORM", x: 332, y: 22 },
-      { id: "ota", label: "BULLMQ OTA", sub: "2-WAY SYNC", x: 332, y: 74 },
-      { id: "s3", label: "AWS S3", sub: "PRESIGNED URL", x: 332, y: 126 },
+      { id: "web", label: "BOOKING ENGINE", sub: "SELF-BUILT · WEB", x: 16, y: 30 },
+      { id: "cm", label: "CHANNEL MGR", sub: "HOTELMU · WEBHOOK ⇄", x: 16, y: 112 },
+      { id: "bun", label: "BUN + HONO", sub: "PRICING · RBAC", x: 174, y: 69, accent: true },
+      { id: "db", label: "POSTGRES", sub: "DRIZZLE ORM", x: 332, y: 18 },
+      { id: "q", label: "BULLMQ", sub: "SYNC · TIMEOUTS", x: 332, y: 74 },
+      { id: "s3", label: "AWS S3", sub: "PRESIGNED URL", x: 332, y: 130 },
     ],
     edges: [
       { from: "web", to: "bun" },
+      { from: "cm", to: "bun", bidir: true },
       { from: "bun", to: "db" },
-      { from: "bun", to: "ota" },
+      { from: "bun", to: "q" },
       { from: "bun", to: "s3" },
     ],
   },
@@ -190,12 +194,33 @@ export default function ArchDiagram({ id }: { id: string }) {
             const pathId = `edge-${id}-${idx}`;
             return (
               <g key={pathId}>
-                <path id={pathId} d={d} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="1.2" />
+                <path
+                  id={pathId}
+                  d={d}
+                  fill="none"
+                  stroke={e.bidir ? "rgba(255,77,0,0.45)" : "rgba(255,255,255,0.16)"}
+                  strokeWidth="1.2"
+                  strokeDasharray={e.bidir ? "3 3" : undefined}
+                />
                 <circle r="2.4" fill="#ff4d00" opacity="0.9">
                   <animateMotion dur={`${2.2 + (idx % 3) * 0.45}s`} repeatCount="indefinite" begin={`${idx * 0.25}s`}>
                     <mpath href={`#${pathId}`} />
                   </animateMotion>
                 </circle>
+                {e.bidir && (
+                  <circle r="2.4" fill="#f2f1ec" opacity="0.85">
+                    <animateMotion
+                      dur="2.6s"
+                      repeatCount="indefinite"
+                      begin="1.3s"
+                      keyPoints="1;0"
+                      keyTimes="0;1"
+                      calcMode="linear"
+                    >
+                      <mpath href={`#${pathId}`} />
+                    </animateMotion>
+                  </circle>
+                )}
               </g>
             );
           })}
