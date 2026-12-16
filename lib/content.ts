@@ -229,16 +229,21 @@ export const FEATURED: Project[] = [
     collection: "featured",
     name: "LLM INTENT ROUTER",
     tag: "Intelligent model orchestration layer.",
-    desc: "Orchestration layer intercepting user queries and dynamically routing them across model tiers to balance cost against latency.",
+    desc: "Sends each prompt to the cheapest LLM that can handle it: a fine-tuned DistilBERT classifies the prompt, a state machine and a weighted score pick the model.",
     role: "ML SYSTEMS & BACKEND ARCHITECTURE",
-    status: "PRIVATE RESEARCH",
+    status: "OPEN SOURCE",
     type: "ML / ORCHESTRATION",
-    stack: ["PYTHON", "PYTORCH", "DISTILBERT", "TRANSFORMERS", "FASTAPI"],
+    stack: ["PYTHON", "PYTORCH", "DISTILBERT", "ONNX", "FASTAPI", "GRPC"],
     highlights: [
-      "Fine-tuned a multilingual DistilBERT model across 5 orthogonal dimensions (task, sub-task, tool, difficulty, execution mode).",
-      "State-machine fallbacks and weighted soft-scoring route routine tasks to cheap models while complex tasks reach frontier LLMs.",
+      "One DistilBERT backbone with five heads: topic, sub-topic, required skill, difficulty (0–100) and mode; Indonesian prompts are translated to English first.",
+      "Low confidence asks for clarification, close intents go to a coordinator, everything else is scored on cost, affinity, headroom and mode fit.",
+      "20.85 ms average CPU latency; INT8 quantisation shrinks the model to 393 MB and runs 1.8× faster.",
     ],
-    metrics: [{ value: 5, label: "ROUTING DIMENSIONS" }],
+    metrics: [
+      { value: 5, label: "MODEL HEADS" },
+      { value: 20.85, decimals: 2, suffix: "MS", label: "AVG CPU LATENCY" },
+    ],
+    link: { label: "GITHUB ↗", href: "https://github.com/andimuchlas/LLM-Intent-Router" },
   },
 ];
 
